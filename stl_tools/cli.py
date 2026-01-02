@@ -46,5 +46,47 @@ def convert(input_file, from_unit, to_unit, output):
     mesh.export(output)
     click.echo(f"Converted {input_file}: {from_unit} → {to_unit}")
 
+@cli.command()
+@click.argument('pattern', default='*.stl')
+@click.option('--factor', '-f', default=0.90)
+def batch_scale(pattern, factor):
+    """Scale multiple STL files"""
+    from pathlib import Path
+    for file in Path('.').glob(pattern):
+        mesh = trimesh.load(str(file))
+        mesh.apply_scale(factor)
+        output = str(file).replace('.stl', f'_scaled.stl')
+        mesh.export(output)
+        click.echo(f"✓ {file.name} → {output}")
+
+@cli.command()
+@click.argument('input_file', type=click.Path(exists=True))
+@click.option('--axis', type=click.Choice(['x', 'y', 'z']), default='z')
+@click.option('--degrees', '-d', default=90, help='Rotation angle')
+@click.option('--output', '-o')
+def rotate(input_file, axis, degrees, output):
+    """Rotate an STL file"""
+    import numpy as np
+    
+    mesh = trimesh.load(input_file)
+    
+    # Convert to radians
+    angle = np.radians(degrees)
+    
+    # Create rotation matrix
+    if axis == 'x':
+        matrix = trimesh.transformations.rotation_matrix(angle, [1, 0, 0])
+    elif axis == 'y':
+        matrix = trimesh.transformations.rotation_matrix(angle, [0, 1, 0])
+    else:  # z
+        matrix = trimesh.transformations.rotation_matrix(angle, [0, 0, 1])
+    
+    mesh.apply_transform(matrix)
+    
+    output = output or input_file.replace('.stl', f'_rotated_{degrees}.stl')
+    mesh.export(output)
+    click.echo(f"Rotated {input_file} {degrees}° around {axis}-axis → {output}")
+    
+            
 if __name__ == '__main__':
     cli()
