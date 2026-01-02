@@ -1,0 +1,16 @@
+[project]
+name = "stl-tools"
+version = "0.1.0"
+description = "STL manipulation CLI"
+requires-python = ">=3.11"
+dependencies = [
+    "trimesh>=4.0.0",
+    "click>=8.1.0",
+]
+
+[project.scripts]
+stl = "stl_tools.cli:cli"  # Note: stl_tools (underscore) matches directory name
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
